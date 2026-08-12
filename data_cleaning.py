@@ -1,76 +1,121 @@
+"""Clean core Bluestock mutual fund datasets.
+
+The module cleans NAV history, investor transactions,
+and scheme-performance data and saves the results to
+the processed-data directory.
+"""
+
+from pathlib import Path
+
 import pandas as pd
-import numpy as np
 
-# Load NAV History dataset
-df = pd.read_csv("data/raw/02_nav_history.csv")
 
-# Display first 5 rows
-print(df.head())
+PROJECT_ROOT = Path(__file__).resolve().parent
+RAW_DIR = PROJECT_ROOT / "data" / "raw"
+PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 
-# Convert date column to datetime
-df["date"] = pd.to_datetime(df["date"])
 
-# Sort by AMFI code and date
-df = df.sort_values(by=["amfi_code", "date"])
+def ensure_processed_directory() -> None:
+    """Create the processed-data directory if it does not exist."""
+    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
-# Forward-fill missing NAV values
-df["nav"] = df.groupby("amfi_code")["nav"].ffill()
 
-# Remove duplicate rows
-df = df.drop_duplicates()
+def clean_nav_history() -> pd.DataFrame:
+    """Clean NAV history and save the processed dataset."""
+    input_path = RAW_DIR / "02_nav_history.csv"
+    output_path = PROCESSED_DIR / "02_nav_history_cleaned.csv"
 
-# Keep only valid NAV values (NAV > 0)
-df = df[df["nav"] > 0]
+    df = pd.read_csv(input_path)
 
-# Save cleaned file
-df.to_csv("data/processed/02_nav_history_cleaned.csv", index=False)
+    df["date"] = pd.to_datetime(df["date"], errors="coerce")
+    df = df.sort_values(["amfi_code", "date"])
 
-print("02_nav_history.csv cleaned successfully!")
+    df["nav"] = df.groupby("amfi_code")["nav"].ffill()
 
-df = pd.read_csv("data/raw/08_investor_transactions.csv")
-# Read investor transactions
-df = pd.read_csv("data/raw/08_investor_transactions.csv")
+    df = df.drop_duplicates()
+    df = df[df["nav"] > 0]
+    df = df.dropna(subset=["date", "amfi_code", "nav"])
 
-# Standardize transaction_type
-df["transaction_type"] = df["transaction_type"].str.strip().str.title()
+    df.to_csv(output_path, index=False)
 
-# Keep only valid amounts
-df = df[df["amount_inr"] > 0]
+    return df
 
-# Convert date
-df["transaction_date"] = pd.to_datetime(df["transaction_date"])
 
-# Standardize KYC status
-df["kyc_status"] = df["kyc_status"].str.strip().str.title()
+def clean_investor_transactions() -> pd.DataFrame:
+    """Clean investor transaction data and save the processed dataset."""
+    input_path = RAW_DIR / "08_investor_transactions.csv"
+    output_path = (
+        PROCESSED_DIR / "08_investor_transactions_cleaned.csv"
+    )
 
-# Save cleaned file
-df.to_csv("data/processed/08_investor_transactions_cleaned.csv", index=False)
+    df = pd.read_csv(input_path)
 
-print("08_investor_transactions.csv cleaned successfully!")
+    df["transaction_type"] = (
+        df["transaction_type"]
+        .astype(str)
+        .str.strip()
+        .str.title()
+    )
 
-# Clean 07_scheme_performance.csv
+    df = df[df["amount_inr"] > 0]
 
-df = pd.read_csv("data/raw/07_scheme_performance.csv")
+    df["transaction_date"] = pd.to_datetime(
+        df["transaction_date"],
+        errors="coerce",
+    )
 
-# Show column names
-print("Columns in CSV:")
-print(df.columns)
+    df["kyc_status"] = (
+        df["kyc_status"]
+        .astype(str)
+        .str.strip()
+        .str.title()
+    )
 
-# Remove duplicate rows
-df = df.drop_duplicates()
+    df = df.dropna(
+        subset=["transaction_date", "amount_inr"]
+    )
 
-# Convert all possible numeric columns to numbers
-for col in df.columns:
-    if "return" in col.lower() or "expense" in col.lower():
-        df[col] = pd.to_numeric(df[col], errors="coerce")
+    df.to_csv(output_path, index=False)
 
-# Validate expense ratio range (0.1% - 2.5%)
-df = df[
-    (df["expense_ratio_pct"] >= 0.1) &
-    (df["expense_ratio_pct"] <= 2.5)
-]
+    return df
 
-# Save cleaned file
-df.to_csv("data/processed/07_scheme_performance_cleaned.csv", index=False)
 
-print("07_scheme_performance.csv cleaned successfully!")
+def clean_scheme_performance() -> pd.DataFrame:
+    """Clean scheme-performance data and save the processed dataset."""
+    input_path = RAW_DIR / "07_scheme_performance.csv"
+    output_path = (
+        PROCESSED_DIR / "07_scheme_performance_cleaned.csv"
+    )
+
+    df = pd.read_csv(input_path)
+
+    df = df.drop_duplicates()
+
+    for column in df.columns:
+        if "return" in column.lower() or "expense" in column.lower():
+            df[column] = pd.to_numeric(
+                df[column],
+                errors="coerce",
+            )
+
+    df = df[
+        (df["expense_ratio_pct"] >= 0.1)
+        & (df["expense_ratio_pct"] <= 2.5)
+    ]
+
+    df.to_csv(output_path, index=False)
+
+    return df
+
+
+def clean_all_datasets() -> None:
+    """Clean all configured datasets used by the project."""
+    ensure_processed_directory()
+
+    clean_nav_history()
+    clean_investor_transactions()
+    clean_scheme_performance()
+
+
+if __name__ == "__main__":
+    clean_all_datasets()
