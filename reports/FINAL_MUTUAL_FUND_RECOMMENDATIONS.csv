@@ -1,0 +1,16 @@
+Risk Profile,Rank,Fund Name,Category,Risk Grade,Sharpe Ratio,CVaR 95 (%),Max Drawdown (%),Final Score
+High,1.0,Kotak Flexicap Fund - Regular - Growth,Flexi Cap,Moderately High,0.98,1.84,-19.5,67.5
+High,2.0,Mirae Asset Emerging Bluechip Fund - Regular - Growth,Large & Mid Cap,Moderately High,0.91,1.88,-33.15,58.8125
+High,3.0,SBI Small Cap Fund - Direct Plan - Growth,Small Cap,Very High,0.93,3.24,-24.78,53.6875
+High,4.0,Kotak Emerging Equity Fund - Regular - Growth,Mid Cap,High,0.96,2.27,-21.92,53.625
+High,5.0,ICICI Pru Value Discovery Fund - Regular - Growth,Value,Moderately High,0.98,1.94,-21.89,53.0625
+Low,1.0,ICICI Pru Liquid Fund - Regular - Growth,Liquid,Low,7.68,0.04,-2.62,87.9375
+Low,2.0,HDFC Short Term Debt Fund - Regular - Growth,Short Duration,Low,1.84,0.5,-6.01,84.8125
+Low,3.0,Kotak Liquid Fund - Regular - Growth,Liquid,Low,6.18,0.04,-3.81,83.625
+Low,4.0,ABSL Liquid Fund - Regular - Growth,Liquid,Low,5.14,0.04,-3.66,78.375
+Low,5.0,SBI Magnum Gilt Fund - Regular Plan - Growth,Gilt,Low,1.52,0.5,-2.3,76.5625
+Moderate,1.0,Mirae Asset Large Cap Fund - Regular - Growth,Large Cap,Moderate,1.06,1.76,-17.07,69.375
+Moderate,2.0,HDFC Top 100 Fund - Regular Plan - Growth,Large Cap,Moderate,1.06,1.81,-17.41,61.0625
+Moderate,3.0,HDFC Top 100 Fund - Direct Plan - Growth,Large Cap,Moderate,0.96,1.83,-33.5,60.5625
+Moderate,4.0,Nippon India Large Cap Fund - Regular - Growth,Large Cap,Moderate,1.0,1.76,-16.07,59.625
+Moderate,5.0,DSP Top 100 Equity Fund - Regular - Growth,Large Cap,Moderate,0.92,1.84,-21.7,58.5
